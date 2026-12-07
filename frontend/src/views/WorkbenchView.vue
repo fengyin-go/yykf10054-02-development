@@ -47,7 +47,20 @@
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`" :data-status="String(row.status)">
-          <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
+          <td v-for="column in meta.fields" :key="column">
+            <template v-if="meta.key === 'rule' && column === '规则条件'">
+              <span>{{ row[column] ?? '—' }}</span>
+              <span
+                v-if="row.condition_valid === false"
+                class="condition-invalid"
+                :data-testid="`condition-invalid-${row.id}`"
+                :title="String(row.condition_error ?? '条件无法解析')"
+              >
+                条件无法解析，不参与诊断：{{ row.condition_error }}
+              </span>
+            </template>
+            <template v-else>{{ row[column] ?? '—' }}</template>
+          </td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
